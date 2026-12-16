@@ -71,11 +71,13 @@ final readonly class GuzzleTracingMiddleware
     }
 
     /**
-     * The returned callable is deliberately typed as a bare `callable` (the
-     * Guzzle RetryMiddleware pattern): the promise callbacks stay behind it,
-     * so static analysis resolves the generics of
-     * {@see PromiseInterface::then()} from its own defaults instead of trying
-     * to unify them with the callbacks' `mixed` signatures.
+     * The full callable signature (`mixed` in, `mixed` out) is declared on
+     * purpose: psalm 7.4+ widens a bare `callable` argument to
+     * {@see PromiseInterface::then()} and reports
+     * `MixedArgumentTypeCoercion`, while a `mixed` return unifies with the
+     * `TFulfilledValue` template default of the promise.
+     *
+     * @return callable(mixed): mixed
      */
     private static function onFulfilled(SpanInterface $span): callable
     {
@@ -91,7 +93,9 @@ final readonly class GuzzleTracingMiddleware
     }
 
     /**
-     * @see onFulfilled() for why this returns a bare `callable`
+     * @see onFulfilled() for why the callable signature is spelled out
+     *
+     * @return callable(mixed): mixed
      */
     private static function onRejected(SpanInterface $span): callable
     {
